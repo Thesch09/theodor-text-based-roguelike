@@ -1,2 +1,2 @@
-# theodor-text-based-roguelike
+# Text Based Roguelike
 this is silly code :)
