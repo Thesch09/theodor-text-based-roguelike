@@ -8,7 +8,7 @@ rarities = {"starter":[],"common":[],"uncommon":[],"rare":[],"mystery":[]}
 # Mystery has a 1% chance of appearing
 
 class moves:
-    def __init__(self, name, desc, clasm, typey, baseDMG = tuple, hits = tuple, rarity = str, target = str, energy = int, debuff = str, rarities = dict):
+    def __init__(self, name, desc, clasm, typey, baseDMG = tuple, hits = tuple, rarity = str, target = str, energy = int, debuff = dict, debuffChance = int, rarities = dict):
         # Name is the name, desc is a description, clasm is the class of the move, typey is what stat it is based on, hits is how many time it happens (min,max), rarity is it's rarity, target is who it affects, rarities is the rarities dictionary, energy is how much mana you need to use the move
         self.name = name
         self.desc = desc
@@ -19,6 +19,7 @@ class moves:
         self.target = target
         self.energy = energy
         self.debuff = debuff
+        self.debuffChance = debuffChance # lower = better
         rarities[rarity].append(self)
 
     def useMove(self, listOfEnemies, target, user):
@@ -61,6 +62,9 @@ class moves:
                     damage = random.randint(self.baseDMG) + random.randint(dmgBoost)
                     enemy.takeDamage(damage)
                     totDMG += damage
+                    if self.debuffChance != 0:
+                        if random.randint(1,self.debuffChance) == self.debuffChance:
+                            self.debuff{debuff:amount}
                 console.print(f"{user.name} dealt a total of {totDMG} damage!")
             elif self.target == "single":
                 enemy = listOfEnemies[target]

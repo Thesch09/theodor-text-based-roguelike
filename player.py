@@ -20,6 +20,7 @@ class player(character):
     def __init__(self):
         self.health = self.maxHealth
         self.mana = self.maxMana
+        self.effects = {}
         self.block = 0
         self.level = 1
         self.xp = 0
@@ -37,13 +38,46 @@ class player(character):
             console.print(f"{self.name} blocked {damage} damage")
             self.block -= damage
 
+    def getEffect(self, effect, amount):
+        if effect.stackable == False:
+            self.effects.update({effect:True})
+            if effect.alignment == "positive":
+                console.print(f"{self.name} gained {effect.name}!")
+            elif effect.alignment == "neutral":
+                console.print(f"{self.name} got {effect.name}!")
+            elif effect.alignment == "wevil":
+                console.print(f"{self.name} was inflicted with {effect.name}!")
+            return
 
-    def draftMove(self, moveList, rarities):
+        elif effect in self.effects:
+            amount += self.effects.get(effect)
+        self.effects.update({effect:amount})
+        if effect.alignment == "positive":
+            console.print(f"{self.name} gained {amount} {effect.name}!")
+        elif effect.alignment == "neutral":
+            console.print(f"{self.name} got {amount} {effect.name}!")
+        elif effect.alignment == "wevil":
+            console.print(f"{self.name} was inflicted with {amount} {effect.name}!")
+
+    def effectTick(self):
+        removals = []
+        for effect in self.effects:
+            if effect.stackable != False:
+                currentAmount = self.effects.get(effect)
+                if currentAmount - 1 != 0:
+                    self.effects.update({effect:currentAmount-1})
+                else:
+                    removals.append(effect)
+        for effect in removals:
+            self.effects.pop(effect)
+            console.print(f"{self.name} no longer has {effect.name}!")
+
+    def draftMove(self, rarities):
         console.print(f"{self.name} is getting a new move!")
         console.print("debug")
         ## CONTINUE AFTER MOVES HAVE BEEN MADE ##
 
-    def levelUp(self, moveList, rarities):
+    def levelUp(self, rarities):
         console.print(f"{self.name} leveled up to level {self.level}!")
         self.xp -= self.xpToLevel
         self.level += 1
@@ -67,7 +101,7 @@ class player(character):
                 console.print(f"+{plusStat} Mana")
                 asking = False
             elif selection.lower().strip() in ["3", "move", "attack"]:
-                self.draftMove(moveList, rarities)
+                self.draftMove(rarities)
                 asking = False
         self.mana = self.maxMana
         self.health = self.maxHealth
